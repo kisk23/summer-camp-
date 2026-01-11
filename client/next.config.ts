@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
+const nextConfig: NextConfig = { 
+  sassOptions: {
+    silenceDeprecations: ['legacy-js-api', 'import'],
+  },
   images: {
     remotePatterns: [
       {
