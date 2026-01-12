@@ -6,12 +6,13 @@ import { useActionState } from "react";
 
 
 
-export interface FormState  {
-  zodErrors?: null | Record<string, string[]>,
-  strapiErrors?: null | string[],
-  errorMessage?: null | string | undefined,
-  successMessage?: null | string | undefined,
+export type FormState = {
+  zodErrors: Record<string, string[]> | null;
+  strapiErrors: string[] | null;
+  errorMessage: string | null;
+  successMessage: string | null;
 };
+
 
 const INITIAL_STATE: FormState = {
   zodErrors: null,
@@ -29,7 +30,10 @@ export function Subscribe({
     subscribeAction,
     INITIAL_STATE
   );
-  console.log(formState, "this is our form state coming from useActionState");
+ const zodErrors = formState?.zodErrors?.email;
+ const strapiErrors = formState?.strapiErrors?.[0];
+ const errorMessage = strapiErrors||zodErrors?.[0] || formState?.errorMessage;
+ const successMessage = formState?.successMessage;
   return (
     <section className="newsletter container">
       <div className="newsletter__info">
@@ -40,8 +44,8 @@ export function Subscribe({
         <input
           name="email"
           type="text"
-          placeholder = {formState?.zodErrors?.email?.[0] || placeholder}
-          className={`newsletter__email ${formState?.zodErrors?.email ? "newsletter__email--error" : ""}`}
+          placeholder = {errorMessage  ||successMessage || placeholder}
+          className={`newsletter__email ${errorMessage ? "newsletter__email--error" : ""}`}
           disabled={pending}
         
         />

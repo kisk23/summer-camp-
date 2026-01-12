@@ -1,6 +1,7 @@
 "use server";
 import {z} from "zod";
 import type { FormState } from "@/app/components/blocks/Subscribe";
+import { subscribeService } from "./services";
 
 
 const subscribeSchema = z.object({
@@ -8,36 +9,9 @@ const subscribeSchema = z.object({
 });
 
 
-const BASE_URL = process.env.PUBLIC_API_URL ?? "http://localhost:1337";
 
-export async function subscribeService(email: string) {
-  const url = new URL("/api/newsletter-signups", BASE_URL);
-
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        data: {
-          email,
-        },
-      }),
-    });
-
-    return response.json();
-  } catch (error) {
-    console.error("Subscribe Service Error:", error);
-  }
-}
-
-
-export async function subscribeAction(prevState: FormState|undefined,formData: FormData) {
+export async function subscribeAction(prevState: FormState,formData: FormData): Promise<FormState> {
     
-console.log("Subscribe action triggered"+ formData);
-
-
   const email = formData.get("email");
   const parsedData = subscribeSchema.safeParse({ email });
 
@@ -46,8 +20,40 @@ console.log("Subscribe action triggered"+ formData);
    return{
         ...prevState,
     zodErrors: parsedData.error.flatten().fieldErrors,
-    strapiErrors: null
+    strapiErrors: null, 
+   
+ 
+  errorMessage: null,
+  successMessage: null,
+
    }  }
 
-  console.log(email, "Our email input from form");
+   const response = await subscribeService(email as string);
+
+   if(!response){
+    return{
+      ...prevState,
+      strapiErrors: null,
+      zodErrors: null,
+      errorMessage: "Ops! Something went wrong. Please try again.",
+      successMessage: null,
+    }
+   }
+    if (response?.error) {
+      return {
+        ...prevState,
+        strapiErrors: [response.error.message],
+        zodErrors: null,
+        errorMessage: null,
+        successMessage: null,
+      };
+    }
+    console.log("Subscribe Action Response:", response);
+    return {
+      ...prevState,
+      strapiErrors: null,
+      zodErrors: null,
+      errorMessage: null,
+      successMessage: "Thank you for subscribing!",
+    };
 }
